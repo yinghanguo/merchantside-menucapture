@@ -1,0 +1,99 @@
+// Mock 阶段用 SQLite；SQLite 无 Json/枚举列，JSON 字段序列化存 TEXT（*_json），枚举以 String 存、应用层校验。
+// 迁 PostgreSQL 时仅需改 provider 并把 *_json 换成 Json 列。
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Menu {
+  menu_id          String      @id @default(uuid())
+  shop_id          String
+  scene_tag        String
+  status           String      @default("draft")
+  reject_reason    String?
+  last_parse_error String?
+  created_at       DateTime    @default(now())
+  updated_at       DateTime    @updatedAt
+  live_at          DateTime?
+  deleted_at       DateTime?
+  pages            MenuPage[]
+  dishes           DishItem[]
+  tasks            ParseTask[]
+
+  @@index([shop_id, deleted_at])
+}
+
+model MenuPage {
+  page_id            String    @id @default(uuid())
+  menu_id            String
+  page_index         Int
+  raw_image_url      String?
+  enhanced_image_url String?
+  quality_json       String?
+  upload_status      String    @default("pending")
+  file_md5           String?
+  file_size          Int?
+  deleted_at         DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+  menu               Menu      @relation(fields: [menu_id], references: [menu_id])
+
+  @@index([menu_id, deleted_at])
+}
+
+model DishItem {
+  dish_id            String    @id @default(uuid())
+  menu_id            String
+  page_id            String? // A4：merchant_added 可空
+  bbox_json          String?
+  name_original      String
+  lang               String?
+  name_zh            String?
+  name_en            String?
+  translation_source String?
+  description        String?
+  category           String?
+  category_std       String?
+  prices_json        String    @default("[]")
+  tags_json          String    @default("[]")
+  confidence_json    String?
+  confirm_status     String
+  is_signature       Boolean   @default(false)
+  sort_index         Int       @default(0)
+  merged_into        String?
+  deleted_at         DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+  menu               Menu      @relation(fields: [menu_id], references: [menu_id])
+
+  @@index([menu_id, deleted_at])
+}
+
+model ParseTask {
+  task_id      String    @id @default(uuid())
+  menu_id      String
+  algo_task_id String?
+  status       String    @default("running")
+  progress     Int       @default(0)
+  error        String?
+  background   Boolean   @default(false)
+  created_at   DateTime  @default(now())
+  finished_at  DateTime?
+  menu         Menu      @relation(fields: [menu_id], references: [menu_id])
+
+  @@index([menu_id])
+}
+
+// 站内消息通道打桩（任务书 M2：消息通道打桩）
+model StubMessage {
+  id         String   @id @default(uuid())
+  shop_id    String
+  type       String
+  payload    String
+  created_at DateTime @default(now())
+}

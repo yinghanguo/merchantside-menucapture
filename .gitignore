@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.db
+*.db-journal
+apps/bff/storage/
+apps/bff/tmp/
+.DS_Store
