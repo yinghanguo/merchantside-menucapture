@@ -43,6 +43,15 @@
 | B11 | 客户端页级状态机：captured→presigned→uploading→uploaded→checking→ready / quality_failed / upload_failed（重试回 captured）；杀进程恢复时进行中状态回退 captured 重跑（同 index presign 替换保证幂等） |
 | B12 | 演示辅助：web/无相机环境提供「模拟拍摄」按钮生成菜单样式占位图；解析场景选择器仅演示用 |
 
+## Batch 3/4 实现约定（用户授权免确认一次性交付，2026-07-17）
+
+- **撤销栈（M3）**：合并/拆分/非菜品/新增支持撤销，实现为客户端本地逆操作栈（restore/update 反向调用），提交后清空；仅当前会话内有效（退出页面丢栈，但数据本身已实时落库）。undo 后 confirm_status 统一置 confirmed（API 限制不可回置 need_confirm，见 A3）
+- **merge 不改主行字段**：合并只吸收被并行，主行内容不动——使撤销 = 逐一 restore，无需服务端历史
+- **图文联动（M3）**：bbox 相对坐标 × stretch 图像做百分比定位；行↔框双向选中，列表滚动尽力而为（scrollToIndex + failed 兜底）；缩放平移原生端靠 ScrollView，P0 web 不做
+- **审核中自动刷新**：确认页在 reviewing 态每 2s 轮询，机审结果自动上屏
+- **M4 未知状态兜底**：StatusChip 对未知枚举显示原文灰底
+- **全链路串联 e2e（Batch 4）**：apps/merchant-app/__tests__/fullchain.integration.test.ts 起真实 BFF+algo-mock 子进程，用客户端 api/上传器代码走 创建→上传→解析→五种菜品操作→提交→live 全程
+
 ## Batch 1 实现约定（契约未覆盖处，均为 Mock 阶段行为）
 
 - **补拍/替换页**：对同一 `page_index` 再次 presign 视为替换，旧页软删（契约无独立"删除页"接口；客户端删除页的 UX 留 Batch 2，若需要将提请契约新增）

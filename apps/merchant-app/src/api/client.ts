@@ -52,7 +52,8 @@ export async function putBinary(url: string, body: Blob | ArrayBuffer | Uint8Arr
     res = await fetch(url, {
       method: 'PUT',
       headers: { 'content-type': 'application/octet-stream' },
-      body: body as BodyInit,
+      // RN 与 Node 的 BodyInit 类型定义冲突，运行时两端均接受二进制体
+      body: body as unknown as BodyInit,
     });
   } catch {
     throw new ApiError(0, 'menu_capture.error.network');

@@ -85,6 +85,18 @@ export default function MenuListScreen() {
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>{t('menu_capture.list.empty_title')}</Text>
             <Text style={styles.emptyHint}>{t('menu_capture.list.empty_hint')}</Text>
+            <View style={styles.sampleRow}>
+              <View style={[styles.sampleCard, styles.sampleGood]}>
+                <Text style={styles.sampleGoodTitle}>{t('menu_capture.list.sample_good_title')}</Text>
+                <Text style={styles.sampleText}>{t('menu_capture.list.sample_good_1')}</Text>
+                <Text style={styles.sampleText}>{t('menu_capture.list.sample_good_2')}</Text>
+              </View>
+              <View style={[styles.sampleCard, styles.sampleBad]}>
+                <Text style={styles.sampleBadTitle}>{t('menu_capture.list.sample_bad_title')}</Text>
+                <Text style={styles.sampleText}>{t('menu_capture.list.sample_bad_1')}</Text>
+                <Text style={styles.sampleText}>{t('menu_capture.list.sample_bad_2')}</Text>
+              </View>
+            </View>
           </View>
         }
         renderItem={({ item }) => (
@@ -100,9 +112,17 @@ export default function MenuListScreen() {
             {item.status === 'parsing' && (
               <Text style={styles.parsingHint}>{t('menu_capture.list.parse_in_progress')}</Text>
             )}
-            {item.status === 'rejected' && item.reject_reason && (
+            {item.status === 'live' && item.live_at && (
+              <Text style={styles.liveText}>
+                {t('menu_capture.list.live_at', { date: item.live_at.slice(0, 10) })}
+              </Text>
+            )}
+            {item.status === 'rejected' && (
               <Text style={styles.rejectText}>
-                {t('menu_capture.list.reject_reason')}: {t(item.reject_reason)}
+                {item.reject_reason
+                  ? `${t('menu_capture.list.reject_reason')}: ${t(item.reject_reason)} · `
+                  : ''}
+                {t('menu_capture.list.reedit')}
               </Text>
             )}
           </Pressable>
@@ -145,7 +165,15 @@ const styles = StyleSheet.create({
   sceneText: { fontSize: 16, fontWeight: '600', color: COLORS.text },
   cardMeta: { color: COLORS.sub, fontSize: 13 },
   parsingHint: { color: COLORS.warn, fontSize: 13, marginTop: 4 },
+  liveText: { color: COLORS.ok, fontSize: 13, marginTop: 4 },
   rejectText: { color: COLORS.danger, fontSize: 13, marginTop: 4 },
+  sampleRow: { flexDirection: 'row', gap: 10, marginTop: 20 },
+  sampleCard: { borderRadius: 10, padding: 12, width: 150, borderWidth: 1 },
+  sampleGood: { borderColor: COLORS.ok, backgroundColor: '#f0faf4' },
+  sampleBad: { borderColor: COLORS.danger, backgroundColor: '#fdf1f0' },
+  sampleGoodTitle: { color: COLORS.ok, fontWeight: '700', marginBottom: 6 },
+  sampleBadTitle: { color: COLORS.danger, fontWeight: '700', marginBottom: 6 },
+  sampleText: { color: COLORS.sub, fontSize: 12, lineHeight: 18 },
   footer: { position: 'absolute', left: 12, right: 12, bottom: 16 },
   sceneRow: { flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
 });

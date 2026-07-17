@@ -25,9 +25,11 @@ const STATUS_COLOR: Record<MenuStatus, string> = {
 
 export function StatusChip({ status }: { status: MenuStatus }) {
   const { t } = useTranslation();
+  // M4：未知状态兜底——不认识的状态显示原文灰底，不留空白
+  const color = STATUS_COLOR[status] ?? COLORS.sub;
   return (
-    <View style={[styles.chip, { backgroundColor: STATUS_COLOR[status] }]}>
-      <Text style={styles.chipText}>{t(`menu_capture.status.${status}`)}</Text>
+    <View style={[styles.chip, { backgroundColor: color }]}>
+      <Text style={styles.chipText}>{t(`menu_capture.status.${status}`, { defaultValue: status })}</Text>
     </View>
   );
 }
