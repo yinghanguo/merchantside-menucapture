@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ERRORS } from '@menu-capture/shared';
 import { Public } from '../../common/public.decorator';
@@ -13,6 +13,15 @@ export class PagesController {
   @Post('presign')
   presign(@ShopId() shopId: string, @Param('menuId') menuId: string, @Body() body: PresignBody) {
     return this.pages.presign(shopId, menuId, body);
+  }
+
+  @Delete(':pageId')
+  remove(
+    @ShopId() shopId: string,
+    @Param('menuId') menuId: string,
+    @Param('pageId') pageId: string,
+  ) {
+    return this.pages.removePage(shopId, menuId, pageId);
   }
 
   @Post(':pageId/complete')

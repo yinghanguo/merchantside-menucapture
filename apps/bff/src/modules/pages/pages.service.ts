@@ -104,6 +104,23 @@ export class PagesService {
     return { page_id: pageId, uploaded: true };
   }
 
+  // B7（契约新增，已确认）：显式删除已 presign/上传的页；仅 draft 阶段允许
+  async removePage(shopId: string, menuId: string, pageId: string) {
+    const menu = await getOwnedMenu(this.prisma, shopId, menuId);
+    if (menu.status !== 'draft') {
+      throw new AppException(ERRORS.EDIT_NOT_ALLOWED, { status: menu.status });
+    }
+    const page = await this.prisma.menuPage.findFirst({
+      where: { page_id: pageId, menu_id: menuId, deleted_at: null },
+    });
+    if (!page) throw new AppException(ERRORS.PAGE_NOT_FOUND);
+    await this.prisma.menuPage.update({
+      where: { page_id: pageId },
+      data: { deleted_at: new Date() },
+    });
+    return { page_id: pageId, deleted: true };
+  }
+
   async complete(shopId: string, menuId: string, pageId: string) {
     await getOwnedMenu(this.prisma, shopId, menuId);
     const page = await this.prisma.menuPage.findFirst({

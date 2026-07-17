@@ -413,6 +413,34 @@ describe('BFF e2e (任务书 M5 验收)', () => {
     expect(over.body.code).toBe(40004);
   });
 
+  // ---------- B7：显式删除页 ----------
+  it('DELETE page: draft only, gone pages block parse', async () => {
+    const menuId = await createMenu();
+    const p = await addReadyPage(menuId, 1);
+
+    const del = await api()
+      .delete(`/v1/menus/${menuId}/pages/${p.pageId}`)
+      .set('x-shop-id', SHOP);
+    expect(del.body.code).toBe(0);
+    expect(del.body.data.deleted).toBe(true);
+
+    // 已删页不可重复删；无页不可解析
+    const again = await api()
+      .delete(`/v1/menus/${menuId}/pages/${p.pageId}`)
+      .set('x-shop-id', SHOP);
+    expect(again.body.code).toBe(40403);
+    expect((await startParse(menuId, 'normal')).body.code).toBe(40002);
+
+    // 解析完成后（pending_confirm）页集合冻结，禁删
+    const p2 = await addReadyPage(menuId, 1);
+    const parse = await startParse(menuId, 'normal', 'jp_print');
+    await pollParse(menuId, parse.body.data.task_id);
+    const frozen = await api()
+      .delete(`/v1/menus/${menuId}/pages/${p2.pageId}`)
+      .set('x-shop-id', SHOP);
+    expect(frozen.body.code).toBe(40006);
+  });
+
   // ---------- 跨店越权 ----------
   it('cross-shop access → 40301', async () => {
     const menuId = await createMenu('regular', SHOP);

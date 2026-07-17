@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "菜单智能录入",
+    "slug": "menu-capture-merchant",
+    "version": "0.1.0",
+    "scheme": "menucapture",
+    "orientation": "portrait",
+    "newArchEnabled": true,
+    "platforms": ["ios", "android", "web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        { "cameraPermission": "Allow the app to use the camera to capture menu pages." }
+      ],
+      [
+        "expo-image-picker",
+        { "photosPermission": "Allow the app to access photos to import menu pages." }
+      ]
+    ]
+  }
+}

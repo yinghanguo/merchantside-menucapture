@@ -6,3 +6,7 @@ coverage/
 apps/bff/storage/
 apps/bff/tmp/
 .DS_Store
+.expo/
+apps/merchant-app/ios/
+apps/merchant-app/android/
+apps/merchant-app/web-build/

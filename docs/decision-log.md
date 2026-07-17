@@ -26,6 +26,23 @@
 - 对象存储 Mock：BFF 本地目录 + 模拟 presigned PUT 端点（presign 返回指向 BFF 自身的带 token 上传 URL）
 - BFF→算法 HTTP：Node 原生 fetch，无额外依赖
 
+## Batch 2 决策（产品已确认 2026-07-17，B1–B8）
+
+| # | 裁决 |
+|---|---|
+| B1 | 客户端 Expo SDK 52 + expo-router；PDF 等原生能力经 `expo run:ios` prebuild，其余功能 Expo Go/Web 可用 |
+| B2 | PDF 逐页转图用 react-native-pdf-thumbnail（原生），web/Expo Go 优雅降级提示 |
+| B3 | 状态持久化 zustand + AsyncStorage（storage 以适配器注入，测试用内存实现） |
+| B4 | i18n：i18next + react-i18next，key 前缀 menu_capture.*，BFF msgKey 直译命中 |
+| B5 | 页排序 P0 用上/下移按钮；拖拽排序留 M1.5；仅整单未开始上传前可调序 |
+| B6 | 增强图维持服务端生成；客户端就绪后可切换「增强图/原图」预览 |
+| B7 | **契约新增** `DELETE /v1/menus/{id}/pages/{pageId}`：仅 draft 可删；已 e2e 覆盖 |
+| B8 | Mock 阶段单 PUT 视为分片=1，断点续传粒度为页级 |
+| B9 | **相机连拍上限 ≤10 页**（产品更新）：客户端常量 CAMERA_CAPTURE_LIMIT=10，仅约束 source=camera；相册/PDF/整单仍按契约 30 页上限 |
+| B10 | BFF 开启 CORS（Mock 阶段，供 Expo Web 预览直连）；生产网关不受此影响 |
+| B11 | 客户端页级状态机：captured→presigned→uploading→uploaded→checking→ready / quality_failed / upload_failed（重试回 captured）；杀进程恢复时进行中状态回退 captured 重跑（同 index presign 替换保证幂等） |
+| B12 | 演示辅助：web/无相机环境提供「模拟拍摄」按钮生成菜单样式占位图；解析场景选择器仅演示用 |
+
 ## Batch 1 实现约定（契约未覆盖处，均为 Mock 阶段行为）
 
 - **补拍/替换页**：对同一 `page_index` 再次 presign 视为替换，旧页软删（契约无独立"删除页"接口；客户端删除页的 UX 留 Batch 2，若需要将提请契约新增）
